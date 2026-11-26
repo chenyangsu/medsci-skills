@@ -5848,8 +5848,8 @@
     },
     {
       "path": "skills/self-review/scripts/check_reported_p_from_counts.py",
-      "size": 22114,
-      "sha256": "59f5c0388eddfe5fda074e72d9549ca53ea6a4c9aecce2adbbdf33a83ccfeee8"
+      "size": 22044,
+      "sha256": "0971bcf6023853d4042854061469244598132c49ff7e5ec8c2faa49b4378d6b0"
     },
     {
       "path": "skills/self-review/scripts/check_reported_p_from_counts_challenge/expected/bad.txt",

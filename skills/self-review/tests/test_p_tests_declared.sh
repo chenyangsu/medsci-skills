@@ -163,5 +163,34 @@ printf '{"alpha":0.05,"row":[]}' > "$TMP/badkey.json"
 python3 "$SCRIPT" --manuscript "$TMP/arm211.md" --tests "$TMP/badkey.json" 2>&1 | grep -q "\['row'\]"
 check "unknown key is named in the error" test "$?" -eq 0
 
+# audit() (without --tests) must drop a leading Total column and skip >=3-group tables
+cat > "$TMP/total_audit.md" <<'MD'
+| Characteristic | Total (n = 200) | Cases (n = 100) | Controls (n = 100) | P value |
+| --- | --- | --- | --- | --- |
+| Hypertension | 40 (20.0) | 10 (10.0) | 30 (30.0) | 0.0004 |
+| Diabetes | 70 (35.0) | 20 (20.0) | 50 (50.0) | <0.001 |
+| Smoking | 100 (50.0) | 50 (50.0) | 50 (50.0) | 1.00 |
+MD
+python3 "$SCRIPT" --manuscript "$TMP/total_audit.md" --strict --quiet >/dev/null 2>&1
+check "audit() drops leading Total column (valid Table 1 -> exit 0)" test "$?" -eq 0
+
+cat > "$TMP/total_audit_bad.md" <<'MD'
+| Characteristic | Total (n = 200) | Cases (n = 100) | Controls (n = 100) | P value |
+| --- | --- | --- | --- | --- |
+| Hypertension | 40 (20.0) | 20 (20.0) | 20 (20.0) | <0.001 |
+| Smoking | 100 (50.0) | 50 (50.0) | 50 (50.0) | 1.00 |
+MD
+python3 "$SCRIPT" --manuscript "$TMP/total_audit_bad.md" --strict --quiet >/dev/null 2>&1
+check "audit() still flags bad P after dropping Total (exit 1)" test "$?" -eq 1
+
+cat > "$TMP/three_group_audit.md" <<'MD'
+| Characteristic | Low (n = 50) | Mid (n = 50) | High (n = 50) | P value |
+| --- | --- | --- | --- | --- |
+| Obesity | 10 (20.0) | 12 (24.0) | 28 (56.0) | <0.001 |
+| Diabetes | 5 (10.0) | 6 (12.0) | 25 (50.0) | <0.001 |
+MD
+python3 "$SCRIPT" --manuscript "$TMP/three_group_audit.md" --strict --quiet >/dev/null 2>&1
+check "audit() skips 3-group tables (exit 0)" test "$?" -eq 0
+
 echo "fail=$fail"; [[ "$fail" -eq 0 ]] && echo "ALL PASS" || echo "FAILURES: $fail"
 exit "$fail"

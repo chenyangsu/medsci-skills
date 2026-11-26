@@ -162,9 +162,10 @@ def audit(text: str, source: str) -> Report:
     for header, group_cols, p_col, rows in _iter_tables(text):
         if len(group_cols) < 2 or p_col is None:
             continue
-        g1, g2 = group_cols[0], group_cols[1]
-        n1 = int(HEADER_N_RE.search(header[g1]).group(1).replace(",", ""))
-        n2 = int(HEADER_N_RE.search(header[g2]).group(1).replace(",", ""))
+        cols, _ = _groups(header, group_cols)
+        if cols is None:
+            continue
+        (g1, n1), (g2, n2) = cols
 
         parsed = []
         for cells, ln in rows:
